@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool Inventory &middot; Molly</title>
+<style>
+  :root {
+    --paper:#EDF0F4; --card:#FFFFFF; --ink:#161B24; --ink-soft:#586373; --ink-faint:#8B95A5;
+    --rule:#D6DCE4; --rule-soft:#E6EAF0; --accent:#0C6F79; --accent-dim:#DDEDEF;
+    --urgent:#A81E12; --urgent-bg:#FBE7E4; --soon:#8A5200; --soon-bg:#FBF0DD;
+    --ok:#2A6349; --ok-bg:#E2EFE8; --shadow:0 1px 2px rgba(22,27,36,.05);
+    --serif: ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans: ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:#0D1116; --card:#161C25; --ink:#E7ECF3; --ink-soft:#9BA7B7; --ink-faint:#6B7686;
+      --rule:#2B3441; --rule-soft:#1F2731; --accent:#4FC3CE; --accent-dim:#16333A;
+      --urgent:#FF9184; --urgent-bg:#3A1B18; --soon:#E5B15E; --soon-bg:#332714;
+      --ok:#7FCBA5; --ok-bg:#142C22; --shadow:0 1px 2px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#0D1116; --card:#161C25; --ink:#E7ECF3; --ink-soft:#9BA7B7; --ink-faint:#6B7686;
+    --rule:#2B3441; --rule-soft:#1F2731; --accent:#4FC3CE; --accent-dim:#16333A;
+    --urgent:#FF9184; --urgent-bg:#3A1B18; --soon:#E5B15E; --soon-bg:#332714;
+    --ok:#7FCBA5; --ok-bg:#142C22; --shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  * { box-sizing:border-box; }
+  body { background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:15px;
+    line-height:1.45; margin:0; padding:0 clamp(14px,3.5vw,28px) 80px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:900px; margin:0 auto; }
+  header { padding:26px 0 18px; border-bottom:1px solid var(--rule); margin-bottom:22px; }
+  .back { font-size:13px; color:var(--ink-faint); text-decoration:none; }
+  .back:hover { color:var(--accent); }
+  h1 { font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.01em; margin:10px 0 4px; }
+  .sub { color:var(--ink-soft); font-size:13.5px; }
+  .tabs { display:flex; gap:2px; border-bottom:1px solid var(--rule); margin-bottom:20px; }
+  .tab { background:none; border:0; border-bottom:2px solid transparent; color:var(--ink-faint);
+    font:inherit; font-size:14px; padding:9px 14px; cursor:pointer; }
+  .tab.on { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:9px; margin-bottom:20px; }
+  .kpi { background:var(--card); border:1px solid var(--rule-soft); border-radius:9px;
+    padding:11px 13px; box-shadow:var(--shadow); }
+  .kpi b { display:block; font-family:var(--serif); font-size:25px; font-weight:600; letter-spacing:-.02em; }
+  .kpi span { color:var(--ink-faint); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  .bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+  input[type=search] { background:var(--card); border:1px solid var(--rule); color:var(--ink);
+    border-radius:8px; padding:8px 11px; font:inherit; font-size:14px; min-width:190px; flex:1; }
+  input[type=search]:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .chip { background:var(--card); border:1px solid var(--rule); color:var(--ink-soft);
+    border-radius:999px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); color:var(--ink); }
+  .chip.on { background:var(--accent-dim); border-color:var(--accent); color:var(--ink); font-weight:600; }
+  .chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .grp { font-family:var(--sans); font-size:11.5px; color:var(--ink-faint); text-transform:uppercase;
+    letter-spacing:.07em; font-weight:650; margin:24px 0 7px; }
+  table { width:100%; border-collapse:collapse; background:var(--card);
+    border:1px solid var(--rule-soft); border-radius:9px; overflow:hidden; box-shadow:var(--shadow); }
+  tr + tr { border-top:1px solid var(--rule-soft); }
+  td { padding:9px 12px; vertical-align:middle; }
+  td.n a { color:var(--ink); text-decoration:none; font-weight:550; }
+  td.n a:hover { color:var(--accent); text-decoration:underline; }
+  .note { color:var(--ink-faint); font-size:12.5px; margin-top:1px; }
+  .meta { color:var(--ink-faint); font-size:12.5px; white-space:nowrap; text-align:right;
+    font-family:var(--mono); font-size:11.5px; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:9px; vertical-align:1px; }
+  .s-active{background:var(--ok)} .s-idle{background:var(--soon)}
+  .s-cold{background:var(--ink-faint)} .s-archived{background:var(--rule)}
+  .tag { font-size:11px; border-radius:5px; padding:1px 6px; margin-left:7px;
+    border:1px solid var(--rule); color:var(--ink-faint); }
+  .tag.dupe { color:var(--urgent); background:var(--urgent-bg); border-color:transparent; }
+  .empty { color:var(--ink-faint); padding:26px 2px; font-size:14px; }
+  .tcard { background:var(--card); border:1px solid var(--rule-soft); border-radius:9px;
+    padding:14px 16px; margin-bottom:11px; box-shadow:var(--shadow); }
+  .tcard h3 { margin:0 0 9px; font-size:11.5px; color:var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.07em; font-weight:650; }
+  .trow { display:flex; gap:12px; padding:4px 0; align-items:baseline; flex-wrap:wrap; }
+  .trow code { font-family:var(--mono); font-size:12.5px; color:var(--accent); }
+  .trow span { color:var(--ink-soft); font-size:13px; }
+  .hide { display:none; }
+  footer { color:var(--ink-faint); font-size:12px; margin-top:32px;
+    border-top:1px solid var(--rule); padding-top:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="./index.html">&larr; Molly&rsquo;s Desk</a>
+  <h1>Tool Inventory</h1>
+  <div class="sub">Everything you own, in one place. Snapshot 9 Dec 2026.</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-t="repos">Repos</button>
+  <button class="tab" data-t="claude">Claude</button>
+</div>
+
+<section id="repos">
+  <div class="kpis" id="kpis"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search repos&hellip;" aria-label="Search repos">
+    <button class="chip on" data-f="active">Active</button>
+    <button class="chip" data-f="idle">Idle</button>
+    <button class="chip" data-f="cold">Cold</button>
+    <button class="chip" data-f="archived">Archived</button>
+    <button class="chip" data-f="dupe">Dupes</button>
+    <button class="chip" data-f="all">All</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="claude" class="hide"><div class="tcard"><h3>Skills you wrote — Alta</h3><div class="trow"><code>/alta-session-close</code><span>Session closing protocol, 25 tasks, 5 levels</span></div><div class="trow"><code>/philosophy-gate</code><span>Runs an idea through Alta's six tenets</span></div><div class="trow"><code>/pattern-recon</code><span>Historical analog search against the brain</span></div><div class="trow"><code>/brain-sync</code><span>Writes session output into the Obsidian brain</span></div><div class="trow"><code>/conviction-map</code><span>Petrules Gate organs &rarr; conviction tier + sizing</span></div><div class="trow"><code>/regime-visual</code><span>Regime timeline widget</span></div><div class="trow"><code>/pre-trade-brief</code><span>YES / NO / WAIT verdict brief</span></div><div class="trow"><code>/give-me-the-numbers</code><span>Turns a confirmed edge into dollar tables</span></div></div><div class="tcard"><h3>Earnings Conviction packet</h3><div class="trow"><code>/earnings-history</code><span>Guide vs actual, 8&ndash;12 quarters</span></div><div class="trow"><code>/present-tense</code><span>What is already priced in before a catalyst</span></div><div class="trow"><code>/both-sides</code><span>Steelmanned bull and bear</span></div><div class="trow"><code>/henry-clay</code><span>Scores both sides, finds where the weight sits</span></div><div class="trow"><code>/verdict</code><span>TRADE / PASS / WAIT, plus size</span></div><div class="trow"><code>/gauntlet</code><span>Backtests the whole pipeline on past prints</span></div><div class="trow"><code>/risk-policy</code><span>The written risk constitution</span></div><div class="trow"><code>/event-slate</code><span>Which catalysts get the full pipeline</span></div><div class="trow"><code>/trade-journal</code><span>Live trade log and calibration</span></div><div class="trow"><code>/shock-scan</code><span>Catalog of 10%+ single-day moves</span></div></div><div class="tcard"><h3>Connectors wired into Claude</h3><div class="trow"><code>Gmail</code><span>read, send, label, draft</span></div><div class="trow"><code>Google Calendar</code><span>events, suggest time</span></div><div class="trow"><code>Drive / Docs / Sheets / Slides</code><span>read and write</span></div><div class="trow"><code>Supabase</code><span>projects, SQL, migrations, edge functions</span></div><div class="trow"><code>Vercel</code><span>deploys, logs, domains, sandboxes</span></div><div class="trow"><code>Public.com</code><span>portfolio, quotes, orders &mdash; stage then confirm</span></div><div class="trow"><code>Canva</code><span>designs, exports, brand templates</span></div><div class="trow"><code>Mobbin</code><span>UI pattern search</span></div><div class="trow"><code>Viewmax</code><span>video cut, caption, generate</span></div><div class="trow"><code>Chrome + built-in browser</code><span>drives a real browser</span></div><div class="trow"><code>Your Mac</code><span>shell and files while the desktop app is open</span></div></div><div class="tcard"><h3>Skill packs installed (not yours)</h3><div class="trow"><code>equity-research, financial-analysis, earnings-reviewer</code><span>models, comps, DCF, LBO, decks</span></div><div class="trow"><code>bigdata-com</code><span>~25 company, sector and macro research skills</span></div><div class="trow"><code>design, marketing, finance, data</code><span>audits, campaigns, close, SQL, dashboards</span></div><div class="trow"><code>anthropic-skills</code><span>docs, xlsx, pptx, pdf, docx, deep-research</span></div><div class="trow"><code>cowork-plugin, plugin-authoring</code><span>build plugins and interface mods</span></div></div></section>
+
+<footer>
+  Active = pushed within 14 days &middot; Idle = 15&ndash;60 days &middot; Cold = over 60 days.
+  Purpose lines are left blank where the purpose was not known &mdash; nothing here is guessed.
+</footer>
+</div>
+<script>
+const R = [{"name": "TABOOST-Agency/email-automation", "url": "https://github.com/TABOOST-Agency/email-automation", "cat": "TABOOST", "pushed": "2026-12-09", "age": 0, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "TABOOST-Agency/TABOOST_Platfrom", "url": "https://github.com/TABOOST-Agency/TABOOST_Platfrom", "cat": "TABOOST", "pushed": "2026-12-09", "age": 0, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": "typo in name"}, {"name": "TABOOST-Agency/TABOOST-Shop", "url": "https://github.com/TABOOST-Agency/TABOOST-Shop", "cat": "TABOOST", "pushed": "2026-12-08", "age": 1, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "TABOOST-Agency/TABOOST-TALENT_ROSTER", "url": "https://github.com/TABOOST-Agency/TABOOST-TALENT_ROSTER", "cat": "TABOOST", "pushed": "2026-10-10", "age": 60, "vis": "public", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Shop-api", "url": "https://github.com/ceyre-boop/Shop-api", "cat": "TABOOST", "pushed": "2026-12-02", "age": 7, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": "pairs with TABOOST-Shop"}, {"name": "ceyre-boop/marco-intake", "url": "https://github.com/ceyre-boop/marco-intake", "cat": "TABOOST", "pushed": "2026-11-30", "age": 9, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/live-agent", "url": "https://github.com/ceyre-boop/live-agent", "cat": "TABOOST", "pushed": "2026-12-09", "age": 0, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Live-agent-TABOOST-ceyre-", "url": "https://github.com/ceyre-boop/Live-agent-TABOOST-ceyre-", "cat": "TABOOST", "pushed": "2026-12-07", "age": 2, "vis": "private", "status": "active", "dupe": true, "fork": false, "note": "duplicate of live-agent"}, {"name": "ceyre-boop/rng-recruit", "url": "https://github.com/ceyre-boop/rng-recruit", "cat": "TABOOST", "pushed": "2026-10-31", "age": 39, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/taboost-post-automation-legal", "url": "https://github.com/ceyre-boop/taboost-post-automation-legal", "cat": "TABOOST", "pushed": "2026-11-26", "age": 13, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/outreach-builder", "url": "https://github.com/ceyre-boop/outreach-builder", "cat": "TABOOST", "pushed": "2026-09-09", "age": 91, "vis": "private", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Marco-Dashboard", "url": "https://github.com/ceyre-boop/Marco-Dashboard", "cat": "TABOOST", "pushed": "2026-04-03", "age": 250, "vis": "public", "status": "archived", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/creator-growth-radar", "url": "https://github.com/ceyre-boop/creator-growth-radar", "cat": "TABOOST", "pushed": "2026-02-21", "age": 291, "vis": "public", "status": "archived", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Northbound-Studio-", "url": "https://github.com/ceyre-boop/Northbound-Studio-", "cat": "Northbound", "pushed": "2026-12-09", "age": 0, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": "the agency site"}, {"name": "ceyre-boop/northbound-paper-coach", "url": "https://github.com/ceyre-boop/northbound-paper-coach", "cat": "Northbound", "pushed": "2026-11-27", "age": 12, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-owner-dashboard", "url": "https://github.com/ceyre-boop/northbound-owner-dashboard", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-data-entry", "url": "https://github.com/ceyre-boop/northbound-data-entry", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-quote-builder", "url": "https://github.com/ceyre-boop/northbound-quote-builder", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-invoice-chaser", "url": "https://github.com/ceyre-boop/northbound-invoice-chaser", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-appointment-reminders", "url": "https://github.com/ceyre-boop/northbound-appointment-reminders", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-lead-catcher", "url": "https://github.com/ceyre-boop/northbound-lead-catcher", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-ai-receptionist", "url": "https://github.com/ceyre-boop/northbound-ai-receptionist", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/inbox-autopilot", "url": "https://github.com/ceyre-boop/inbox-autopilot", "cat": "Northbound", "pushed": "2026-11-26", "age": 13, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/northbound-stack", "url": "https://github.com/ceyre-boop/northbound-stack", "cat": "Northbound", "pushed": "2026-09-26", "age": 74, "vis": "private", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/new-repo-1--NorthBound", "url": "https://github.com/ceyre-boop/new-repo-1--NorthBound", "cat": "Northbound", "pushed": "2026-09-28", "age": 72, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": "placeholder name"}, {"name": "ceyre-boop/nb-umami", "url": "https://github.com/ceyre-boop/nb-umami", "cat": "Northbound", "pushed": "2026-09-26", "age": 74, "vis": "public", "status": "cold", "dupe": false, "fork": true, "note": "analytics fork"}, {"name": "ceyre-boop/passing-funded-account-1-", "url": "https://github.com/ceyre-boop/passing-funded-account-1-", "cat": "Trading", "pushed": "2026-12-08", "age": 1, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Trading-AGI", "url": "https://github.com/ceyre-boop/Trading-AGI", "cat": "Trading", "pushed": "2026-12-07", "age": 2, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/quant", "url": "https://github.com/ceyre-boop/quant", "cat": "Trading", "pushed": "2026-12-04", "age": 5, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/calc", "url": "https://github.com/ceyre-boop/calc", "cat": "Trading", "pushed": "2026-12-01", "age": 8, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Edge", "url": "https://github.com/ceyre-boop/Edge", "cat": "Trading", "pushed": "2026-11-11", "age": 28, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/alta-core", "url": "https://github.com/ceyre-boop/alta-core", "cat": "Trading", "pushed": "2026-11-05", "age": 34, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/edge-display-pages", "url": "https://github.com/ceyre-boop/edge-display-pages", "cat": "Trading", "pushed": "2026-10-23", "age": 47, "vis": "public", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/game", "url": "https://github.com/ceyre-boop/game", "cat": "Trading", "pushed": "2026-10-17", "age": 53, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": "trading practice game"}, {"name": "ceyre-boop/top-10-movers", "url": "https://github.com/ceyre-boop/top-10-movers", "cat": "Trading", "pushed": "2026-09-17", "age": 83, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/algo-trade", "url": "https://github.com/ceyre-boop/algo-trade", "cat": "Trading", "pushed": "2026-09-03", "age": 97, "vis": "private", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/blend-watch", "url": "https://github.com/ceyre-boop/blend-watch", "cat": "Trading", "pushed": "2026-09-02", "age": 98, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/world-trading-cup-d", "url": "https://github.com/ceyre-boop/world-trading-cup-d", "cat": "Trading", "pushed": "2026-08-29", "age": 102, "vis": "private", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Code-strategies", "url": "https://github.com/ceyre-boop/Code-strategies", "cat": "Trading", "pushed": "2026-04-07", "age": 246, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/trading-stockfish", "url": "https://github.com/ceyre-boop/trading-stockfish", "cat": "Trading", "pushed": "2026-02-27", "age": 285, "vis": "public", "status": "archived", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/chess-stockfish-bot", "url": "https://github.com/ceyre-boop/chess-stockfish-bot", "cat": "Trading", "pushed": "2026-03-31", "age": 253, "vis": "public", "status": "archived", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/control-panel", "url": "https://github.com/ceyre-boop/control-panel", "cat": "Assistant/Infra", "pushed": "2026-12-06", "age": 3, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/voice", "url": "https://github.com/ceyre-boop/voice", "cat": "Assistant/Infra", "pushed": "2026-12-08", "age": 1, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/-ai-memory", "url": "https://github.com/ceyre-boop/-ai-memory", "cat": "Assistant/Infra", "pushed": "2026-11-21", "age": 18, "vis": "private", "status": "idle", "dupe": true, "fork": false, "note": "leading dash; dupe of ai-memory"}, {"name": "ceyre-boop/voice-ai", "url": "https://github.com/ceyre-boop/voice-ai", "cat": "Assistant/Infra", "pushed": "2026-11-21", "age": 18, "vis": "public", "status": "idle", "dupe": true, "fork": false, "note": "one of three voice repos"}, {"name": "ceyre-boop/voiceprint", "url": "https://github.com/ceyre-boop/voiceprint", "cat": "Assistant/Infra", "pushed": "2026-11-20", "age": 19, "vis": "private", "status": "idle", "dupe": true, "fork": false, "note": "one of three voice repos"}, {"name": "ceyre-boop/genie", "url": "https://github.com/ceyre-boop/genie", "cat": "Assistant/Infra", "pushed": "2026-11-07", "age": 32, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/molly", "url": "https://github.com/ceyre-boop/molly", "cat": "Assistant/Infra", "pushed": "2026-11-06", "age": 33, "vis": "public", "status": "idle", "dupe": false, "fork": false, "note": "this dashboard lives here"}, {"name": "ceyre-boop/ai-memory", "url": "https://github.com/ceyre-boop/ai-memory", "cat": "Assistant/Infra", "pushed": "2026-10-20", "age": 50, "vis": "public", "status": "idle", "dupe": true, "fork": false, "note": "dupe of -ai-memory"}, {"name": "ceyre-boop/sensornet", "url": "https://github.com/ceyre-boop/sensornet", "cat": "Assistant/Infra", "pushed": "2026-10-14", "age": 56, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/not-hacking-", "url": "https://github.com/ceyre-boop/not-hacking-", "cat": "Assistant/Infra", "pushed": "2026-10-14", "age": 56, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/n8n-selfhost", "url": "https://github.com/ceyre-boop/n8n-selfhost", "cat": "Assistant/Infra", "pushed": "2026-09-22", "age": 78, "vis": "private", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/OpenJarvis", "url": "https://github.com/ceyre-boop/OpenJarvis", "cat": "Assistant/Infra", "pushed": "2026-09-04", "age": 96, "vis": "public", "status": "cold", "dupe": false, "fork": true, "note": ""}, {"name": "ceyre-boop/Skyler-battle-watcher", "url": "https://github.com/ceyre-boop/Skyler-battle-watcher", "cat": "Skyler/TikTok", "pushed": "2026-12-09", "age": 0, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/tiktok", "url": "https://github.com/ceyre-boop/tiktok", "cat": "Skyler/TikTok", "pushed": "2026-12-08", "age": 1, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Battle-Scheduler", "url": "https://github.com/ceyre-boop/Battle-Scheduler", "cat": "Skyler/TikTok", "pushed": "2026-12-02", "age": 7, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Fire_Tv", "url": "https://github.com/ceyre-boop/Fire_Tv", "cat": "Skyler/TikTok", "pushed": "2026-11-30", "age": 9, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Lazy-day", "url": "https://github.com/ceyre-boop/Lazy-day", "cat": "Skyler/TikTok", "pushed": "2026-11-08", "age": 31, "vis": "public", "status": "idle", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/social-media-", "url": "https://github.com/ceyre-boop/social-media-", "cat": "Skyler/TikTok", "pushed": "2026-09-30", "age": 70, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/skyler-", "url": "https://github.com/ceyre-boop/skyler-", "cat": "Skyler/TikTok", "pushed": "2026-09-28", "age": 72, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Side-Gig", "url": "https://github.com/ceyre-boop/Side-Gig", "cat": "Apps/Ideas", "pushed": "2026-12-09", "age": 0, "vis": "private", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/sidequest", "url": "https://github.com/ceyre-boop/sidequest", "cat": "Apps/Ideas", "pushed": "2026-10-27", "age": 43, "vis": "private", "status": "idle", "dupe": true, "fork": false, "note": "same family as GIG-app"}, {"name": "ceyre-boop/GIG-app", "url": "https://github.com/ceyre-boop/GIG-app", "cat": "Apps/Ideas", "pushed": "2026-10-27", "age": 43, "vis": "public", "status": "idle", "dupe": true, "fork": false, "note": "same family as sidequest"}, {"name": "ceyre-boop/workout-app", "url": "https://github.com/ceyre-boop/workout-app", "cat": "Apps/Ideas", "pushed": "2026-08-18", "age": 113, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/colin-s-college-pathway", "url": "https://github.com/ceyre-boop/colin-s-college-pathway", "cat": "Bio/School", "pushed": "2026-12-05", "age": 4, "vis": "public", "status": "active", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Mitochondria-", "url": "https://github.com/ceyre-boop/Mitochondria-", "cat": "Bio/School", "pushed": "2026-11-24", "age": 15, "vis": "private", "status": "idle", "dupe": false, "fork": false, "note": "'the cell' line of work"}, {"name": "ceyre-boop/RSNA-Launches-Knee-Abnormality-Detection-AI-Challenge", "url": "https://github.com/ceyre-boop/RSNA-Launches-Knee-Abnormality-Detection-AI-Challenge", "cat": "Bio/School", "pushed": "2026-09-01", "age": 99, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/ceyre-boop.github.io", "url": "https://github.com/ceyre-boop/ceyre-boop.github.io", "cat": "Client/One-off", "pushed": "2026-09-25", "age": 75, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Contract-Review-Dashboard", "url": "https://github.com/ceyre-boop/Contract-Review-Dashboard", "cat": "Client/One-off", "pushed": "2026-07-27", "age": 135, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Jaime--Streaming-Artist-Agency.", "url": "https://github.com/ceyre-boop/Jaime--Streaming-Artist-Agency.", "cat": "Client/One-off", "pushed": "2026-07-22", "age": 140, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/Keystone-South-Construction", "url": "https://github.com/ceyre-boop/Keystone-South-Construction", "cat": "Client/One-off", "pushed": "2026-06-23", "age": 169, "vis": "public", "status": "cold", "dupe": false, "fork": false, "note": ""}, {"name": "ceyre-boop/son-of-Aanton", "url": "https://github.com/ceyre-boop/son-of-Aanton", "cat": "Client/One-off", "pushed": "2026-04-08", "age": 245, "vis": "public", "status": "archived", "dupe": false, "fork": false, "note": ""}];
+const CATS = ["TABOOST","Northbound","Trading","Assistant/Infra","Skyler/TikTok","Apps/Ideas","Bio/School","Client/One-off"];
+let filter = "active", q = "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+function kpis() {
+  const c = (s) => R.filter((r) => r.status === s).length;
+  const rows = [["Repos", R.length], ["Active", c("active")], ["Idle", c("idle")],
+                ["Cold", c("cold")], ["Archived", c("archived")],
+                ["Dupes?", R.filter((r) => r.dupe).length]];
+  $("kpis").innerHTML = rows.map(([k, v]) =>
+    `<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+}
+
+function match(r) {
+  if (q && !r.name.toLowerCase().includes(q) && !r.cat.toLowerCase().includes(q)) return false;
+  if (filter === "all") return true;
+  if (filter === "dupe") return r.dupe;
+  return r.status === filter;
+}
+
+function render() {
+  const sel = R.filter(match);
+  if (!sel.length) { $("list").innerHTML = '<div class="empty">Nothing here.</div>'; return; }
+  let h = "";
+  for (const cat of CATS) {
+    const rows = sel.filter((r) => r.cat === cat).sort((a, b) => a.age - b.age);
+    if (!rows.length) continue;
+    h += `<div class="grp">${esc(cat)} &middot; ${rows.length}</div><table><tbody>`;
+    for (const r of rows) {
+      const short = r.name.split("/")[1];
+      h += `<tr><td class="n"><span class="dot s-${r.status}"></span>`
+        + `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(short)}</a>`
+        + (r.vis === "private" ? `<span class="tag">private</span>` : ``)
+        + (r.fork ? `<span class="tag">fork</span>` : ``)
+        + (r.dupe ? `<span class="tag dupe">dupe?</span>` : ``)
+        + (r.note ? `<div class="note">${esc(r.note)}</div>` : ``)
+        + `</td><td class="meta">${esc(r.pushed)}<br>${r.age}d</td></tr>`;
+    }
+    h += `</tbody></table>`;
+  }
+  $("list").innerHTML = h;
+}
+
+document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach((x) => x.classList.remove("on"));
+  b.classList.add("on"); filter = b.dataset.f; render();
+}));
+$("q").addEventListener("input", (e) => { q = e.target.value.toLowerCase().trim(); render(); });
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.remove("on"));
+  b.classList.add("on");
+  $("repos").classList.toggle("hide", b.dataset.t !== "repos");
+  $("claude").classList.toggle("hide", b.dataset.t !== "claude");
+}));
+kpis(); render();
+</script>
+</body>
+</html>
